@@ -1,91 +1,725 @@
-:root{color-scheme:dark;--hud:#e9e6df;--green:#7dff5a;--red:#d01616;--amber:#f3a21b}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#111;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-body{font:16px/1.3 "Black Ops One",Impact,system-ui,sans-serif;color:var(--hud)}
-#app{position:fixed;inset:0;overflow:hidden;cursor:none}
-#app canvas{display:block}
-#gl{position:absolute;inset:0;width:100%;height:100%}
-.layer{position:absolute;inset:0;pointer-events:none}
-#vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(150,0,0,.55) 78%,rgba(120,0,0,.95) 100%);opacity:0}
-#shade{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
-#splat{width:100%;height:100%;opacity:0}
-#hud{opacity:0;transition:opacity .4s}
-#hud.on{opacity:1}
-.tl{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));display:flex;gap:12px;align-items:flex-start}
-.hex{pointer-events:auto;cursor:pointer;width:clamp(54px,7vw,76px);height:clamp(40px,5.2vw,56px);border:0;padding:0;background:linear-gradient(#3b3d40,#1d1e20);clip-path:polygon(18% 0,100% 0,100% 62%,82% 100%,0 100%,0 38%);color:var(--amber);font:inherit;font-size:clamp(20px,2.6vw,28px);letter-spacing:3px;box-shadow:inset 0 0 0 2px #555;display:grid;place-items:center}
-.hex:after{content:"";position:absolute}
-#stats{text-shadow:0 2px 0 #000,0 0 6px #000;font-size:clamp(17px,2.4vw,26px);line-height:1.15}
-#hp{color:var(--green)}
-#hp.low{color:#ff4a3a;animation:pulse .6s infinite alternate}
-@keyframes pulse{to{opacity:.55}}
-#cash{margin-top:2px}
-#buy{pointer-events:auto;cursor:pointer;margin:6px 0 4px;border:0;font:inherit;font-size:clamp(15px,2vw,21px);color:var(--amber);background:linear-gradient(#2c2d2f,#151617);padding:7px 26px 7px 14px;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%);box-shadow:inset 0 0 0 2px #4a4a4a;text-align:left;min-height:40px}
-#buy small{display:block;font-size:.62em;color:#bbb}
-#buy:disabled{opacity:.45}
-#cps{font-size:clamp(13px,1.7vw,18px);margin-top:4px}
-#cps ol{margin:2px 0 0;padding-left:1.6em}
-#cps li{white-space:nowrap}
-#cps li.cur{color:var(--amber)}
-.st{color:#d33;letter-spacing:1px}.st i{color:#888;font-style:normal}
-.tr{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));text-align:right;pointer-events:auto;cursor:pointer}
-#gunimg svg{width:clamp(170px,24vw,280px);height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.8))}
-#ammo{font-size:clamp(24px,3.6vw,40px);text-shadow:0 2px 0 #000,0 0 8px #000;margin-top:-4px}
-#ammo.empty{color:#ff4a3a}
-#gunname{font-size:clamp(11px,1.3vw,14px);color:#bbb;text-shadow:0 1px 0 #000}
-#xh{position:absolute;left:0;top:0;width:clamp(110px,15vw,170px);height:clamp(110px,15vw,170px);margin:calc(clamp(110px,15vw,170px)/-2) 0 0 calc(clamp(110px,15vw,170px)/-2);will-change:transform}
-#xh svg{width:100%;height:100%;transition:transform .08s}
-#xh.kick svg{transform:scale(1.12)}
-#xh .c{stroke:#5bff3c}
-#xh.on .c{stroke:#ff3a2a}
-#hm{position:absolute;inset:38%;opacity:0}
-#hm.show{animation:hm .18s}
-@keyframes hm{from{opacity:1}to{opacity:0}}
-#rl{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:clamp(14px,1.8vw,19px);color:#ffd36a;text-shadow:0 2px 0 #000;opacity:0}
-#rl.on{opacity:1}
-.br{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;align-items:end;gap:10px;justify-items:center}
-.rb{pointer-events:auto;cursor:pointer;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:radial-gradient(circle,rgba(30,30,30,.55),rgba(0,0,0,.7));display:grid;place-items:center;padding:0;position:relative}
-.rb svg{width:70%;height:70%}
-#fire{width:clamp(110px,17vw,150px);height:clamp(110px,17vw,150px);grid-row:1/3;grid-column:2}
-#reload,#swap{width:clamp(64px,10vw,86px);height:clamp(64px,10vw,86px)}
-#reload{grid-column:1;grid-row:1}
-#swap{grid-column:1;grid-row:2}
-.rb:active,.rb.dn{background:radial-gradient(circle,rgba(90,90,90,.6),rgba(0,0,0,.7))}
-#rring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg)}
-body:not(.touch) #fire,body:not(.touch) #swap{display:none}
-body:not(.touch) .br{grid-template-columns:auto}
-#top{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);font-size:clamp(13px,1.7vw,17px);color:#ddd;text-shadow:0 2px 0 #000;white-space:nowrap}
-#banner{position:absolute;left:0;right:0;top:20%;text-align:center;font-family:"Permanent Marker",cursive;font-size:clamp(30px,6vw,64px);color:#f4f1ea;text-shadow:0 3px 0 #000,0 0 14px #000;opacity:0;transition:opacity .35s,transform .35s;transform:scale(.9)}
-#banner.on{opacity:1;transform:scale(1)}
-#banner small{display:block;font-size:.45em;color:#ffcf5a}
-#banner .st{font-size:.8em}
-#msg{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-size:clamp(14px,2vw,20px);color:#ffcf5a;text-shadow:0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
-#msg.on{opacity:1}
-.fl{position:absolute;font-size:clamp(15px,2.2vw,22px);color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap;transform:translate(-50%,-50%);animation:fl 1s forwards}
-.fl.hs{color:#ffcf3a;font-size:clamp(17px,2.6vw,26px)}
-@keyframes fl{to{transform:translate(-50%,-160%);opacity:0}}
-.screen{position:absolute;inset:0;display:none;place-items:center;text-align:center;cursor:default;padding:20px;overflow:auto}
-.screen.on{display:grid}
-#menu{background:linear-gradient(180deg,rgba(10,10,10,.35),rgba(10,10,10,.75))}
-.plank{display:inline-block;background:linear-gradient(#3a3733,#22201d);box-shadow:0 10px 30px rgba(0,0,0,.7),inset 0 0 0 3px #4e4943;padding:14px 34px 18px;transform:rotate(-8deg);margin-bottom:26px}
-.plank h1{margin:0;font:400 clamp(42px,9vw,96px)/1 "Permanent Marker",cursive;color:#f1eee6;text-shadow:3px 3px 0 #000;letter-spacing:2px}
-.plank p{margin:4px 0 0;font:400 clamp(16px,2.6vw,26px)/1 "Permanent Marker",cursive;color:#d72a1f}
-.btn{pointer-events:auto;cursor:pointer;font:inherit;font-size:clamp(18px,2.6vw,26px);color:#1b1205;background:linear-gradient(#ffc23a,#d98a0b);border:0;padding:12px 34px;min-height:48px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);margin:6px}
-.btn.alt{background:linear-gradient(#5a5a5a,#2e2e2e);color:#eee}
-.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.how{max-width:640px;margin:18px auto 0;font:15px/1.5 system-ui,sans-serif;color:#ddd;text-shadow:0 1px 2px #000;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 26px;text-align:left}
-.how b{font-family:"Black Ops One",sans-serif;font-weight:400;color:#ffcf5a;display:block;font-size:16px}
-.small{font:13px/1.4 system-ui,sans-serif;color:#aaa;margin-top:14px}
-#dead{align-items:start;padding-top:5vh;background:radial-gradient(ellipse at center,rgba(60,0,0,.15),rgba(120,0,0,.55))}
-#dead h2{font:400 clamp(48px,10vw,110px)/1 "Permanent Marker",cursive;color:#e01818;margin:0 0 6px;text-shadow:0 3px 0 #000}
-#dead p,#win p{margin:4px 0 16px;font-size:clamp(16px,2.2vw,22px);text-shadow:0 2px 0 #000}
-#win{background:rgba(8,8,8,.72)}
-#win h2{font:400 clamp(40px,8vw,84px)/1 "Permanent Marker",cursive;color:#f4f1ea;margin:0 0 10px;text-shadow:0 3px 0 #000}
-.res{display:grid;grid-template-columns:auto auto auto;gap:6px 22px;margin:0 auto 14px;font-size:clamp(16px,2.2vw,22px);text-align:left;width:max-content;max-width:100%}
-.res .st{font-size:1.1em}
-.tot{font-size:clamp(22px,3.4vw,34px);color:#ffcf5a;margin-bottom:6px}
-#pausem{background:rgba(0,0,0,.65)}
-#pausem h2{font:400 clamp(36px,6vw,60px)/1 "Permanent Marker",cursive;margin:0 0 16px}
-#load{position:absolute;inset:0;display:grid;place-items:center;background:#111;font:20px "Black Ops One",sans-serif;color:#aaa;z-index:9}
-#rot{display:none}
-@media (orientation:portrait) and (pointer:coarse){#rot{display:block;position:absolute;left:50%;top:46%;transform:translateX(-50%);font:14px system-ui;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:6px;white-space:nowrap}}
-@media (prefers-reduced-motion:reduce){.fl{animation-duration:.01s}#hp.low{animation:none}}
+/* ==========================================================================
+   Dead Docks: styles
+   --------------------------------------------------------------------------
+   1. Design tokens (colors, fonts, sizes)
+   2. Base and page
+   3. Full-screen layers (canvas, vignette, screen blood)
+   4. HUD: top left (pause, stats, buy ammo, checkpoints)
+   5. HUD: top right (weapon panel)
+   6. HUD: center (crosshair, banner, messages, floating score)
+   7. HUD: bottom right (touch buttons)
+   8. Screens (menu, death, victory, pause, loading)
+   9. Media queries
+   ========================================================================== */
+
+/* 1. Design tokens
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Colors */
+  --color-text: #e9e6df;
+  --color-text-muted: #bbbbbb;
+  --color-text-soft: #dddddd;
+  --color-page: #111111;
+  --color-health: #7dff5a;
+  --color-danger: #ff4a3a;
+  --color-death-title: #e01818;
+  --color-accent: #f3a21b;
+  --color-highlight: #ffcf5a;
+  --color-reload: #ffd36a;
+  --color-star: #dd3333;
+  --color-star-empty: #888888;
+  --color-crosshair: #5bff3c;
+  --color-crosshair-target: #ff3a2a;
+  --color-panel-top: #2c2d2f;
+  --color-panel-bottom: #151617;
+  --color-panel-border: #4a4a4a;
+  --color-title: #f1eee6;
+  --color-tagline: #d72a1f;
+
+  /* Fonts */
+  --font-hud: "Black Ops One", Impact, system-ui, sans-serif;
+  --font-marker: "Permanent Marker", cursive;
+  --font-body: system-ui, sans-serif;
+
+  /* Shadows */
+  --shadow-text: 0 2px 0 #000;
+  --shadow-text-strong: 0 2px 0 #000, 0 0 6px #000;
+
+  /* Spacing from the screen edges, respecting phone notches */
+  --edge-left: calc(10px + env(safe-area-inset-left));
+  --edge-right: calc(12px + env(safe-area-inset-right));
+  --edge-top: calc(8px + env(safe-area-inset-top));
+  --edge-bottom: calc(14px + env(safe-area-inset-bottom));
+
+  /* Sizes that scale with the screen */
+  --crosshair-size: clamp(110px, 15vw, 170px);
+  --fire-button-size: clamp(110px, 17vw, 150px);
+  --small-button-size: clamp(64px, 10vw, 86px);
+  --weapon-image-width: clamp(170px, 24vw, 280px);
+}
+
+/* 2. Base and page
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-page);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  font: 16px/1.3 var(--font-hud);
+  color: var(--color-text);
+}
+
+#game-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: none;
+}
+
+/* 3. Full-screen layers
+   ========================================================================== */
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Darkens the corners of the view */
+#edge-shade {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Red edges when the player is hurt or low on health */
+#damage-vignette {
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(150, 0, 0, 0.55) 78%,
+    rgba(120, 0, 0, 0.95) 100%
+  );
+}
+
+/* Blood splats painted on the "lens" when the player is hit */
+#screen-blood {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+#hud {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+#hud.is-visible {
+  opacity: 1;
+}
+
+/* 4. HUD: top left
+   ========================================================================== */
+
+.hud-top-left {
+  position: absolute;
+  top: var(--edge-top);
+  left: var(--edge-left);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hex-button {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 7vw, 76px);
+  height: clamp(40px, 5.2vw, 56px);
+  padding: 0;
+  border: 0;
+  background: linear-gradient(#3b3d40, #1d1e20);
+  box-shadow: inset 0 0 0 2px #555555;
+  clip-path: polygon(18% 0, 100% 0, 100% 62%, 82% 100%, 0 100%, 0 38%);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: clamp(20px, 2.6vw, 28px);
+  letter-spacing: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#player-stats {
+  font-size: clamp(17px, 2.4vw, 26px);
+  line-height: 1.15;
+  text-shadow: var(--shadow-text-strong);
+}
+
+#health-label {
+  color: var(--color-health);
+}
+
+#health-label.is-low {
+  color: var(--color-danger);
+  animation: pulse 0.6s infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+#cash-label {
+  margin-top: 2px;
+}
+
+#buy-ammo-button {
+  min-height: 40px;
+  margin: 6px 0 4px;
+  padding: 7px 26px 7px 14px;
+  border: 0;
+  background: linear-gradient(var(--color-panel-top), var(--color-panel-bottom));
+  box-shadow: inset 0 0 0 2px var(--color-panel-border);
+  clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: clamp(15px, 2vw, 21px);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#buy-ammo-button small {
+  display: block;
+  font-size: 0.62em;
+  color: var(--color-text-muted);
+}
+
+#buy-ammo-button:disabled {
+  opacity: 0.45;
+}
+
+#checkpoint-panel {
+  margin-top: 4px;
+  font-size: clamp(13px, 1.7vw, 18px);
+}
+
+#checkpoint-list {
+  margin: 2px 0 0;
+  padding-left: 1.6em;
+}
+
+#checkpoint-list li {
+  white-space: nowrap;
+}
+
+#checkpoint-list li.is-current {
+  color: var(--color-accent);
+}
+
+.star-rating {
+  color: var(--color-star);
+  letter-spacing: 1px;
+}
+
+.star-rating i {
+  color: var(--color-star-empty);
+  font-style: normal;
+}
+
+#wave-status {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-text-soft);
+  font-size: clamp(13px, 1.7vw, 17px);
+  text-shadow: var(--shadow-text);
+  white-space: nowrap;
+}
+
+/* 5. HUD: top right (weapon panel)
+   ========================================================================== */
+
+.hud-top-right {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top));
+  right: var(--edge-right);
+  text-align: right;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#weapon-image svg {
+  width: var(--weapon-image-width);
+  height: auto;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.8));
+}
+
+#ammo-counter {
+  margin-top: -4px;
+  font-size: clamp(24px, 3.6vw, 40px);
+  text-shadow:
+    0 2px 0 #000,
+    0 0 8px #000;
+}
+
+#ammo-counter.is-empty {
+  color: var(--color-danger);
+}
+
+#weapon-name {
+  color: var(--color-text-muted);
+  font-size: clamp(11px, 1.3vw, 14px);
+  text-shadow: 0 1px 0 #000;
+}
+
+/* 6. HUD: center
+   ========================================================================== */
+
+/* Positioned with a transform from JS, centered on its own middle */
+#crosshair {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--crosshair-size);
+  height: var(--crosshair-size);
+  margin: calc(var(--crosshair-size) / -2) 0 0 calc(var(--crosshair-size) / -2);
+  will-change: transform;
+}
+
+#crosshair svg {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.08s;
+}
+
+#crosshair.is-kicking svg {
+  transform: scale(1.12);
+}
+
+#crosshair .crosshair-stroke {
+  stroke: var(--color-crosshair);
+}
+
+#crosshair.is-on-target .crosshair-stroke {
+  stroke: var(--color-crosshair-target);
+}
+
+#hit-marker {
+  opacity: 0;
+}
+
+#hit-marker.is-showing {
+  animation: fade-out 0.18s;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+#reload-label {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  color: var(--color-reload);
+  font-size: clamp(14px, 1.8vw, 19px);
+  text-shadow: var(--shadow-text);
+}
+
+#reload-label.is-visible {
+  opacity: 1;
+}
+
+#banner {
+  position: absolute;
+  top: 20%;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+  color: #f4f1ea;
+  font-family: var(--font-marker);
+  font-size: clamp(30px, 6vw, 64px);
+  text-align: center;
+  text-shadow:
+    0 3px 0 #000,
+    0 0 14px #000;
+}
+
+#banner.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#banner small {
+  display: block;
+  color: var(--color-highlight);
+  font-size: 0.45em;
+}
+
+#banner .star-rating {
+  font-size: 0.8em;
+}
+
+#toast-message {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  color: var(--color-highlight);
+  font-size: clamp(14px, 2vw, 20px);
+  text-shadow: var(--shadow-text);
+  white-space: nowrap;
+}
+
+#toast-message.is-visible {
+  opacity: 1;
+}
+
+/* "+100" and "HEADSHOT" text that floats up from a kill */
+.floating-text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation: float-up 1s forwards;
+  color: #ffffff;
+  font-size: clamp(15px, 2.2vw, 22px);
+  text-shadow: var(--shadow-text);
+  white-space: nowrap;
+}
+
+.floating-text.is-headshot {
+  color: #ffcf3a;
+  font-size: clamp(17px, 2.6vw, 26px);
+}
+
+@keyframes float-up {
+  to {
+    transform: translate(-50%, -160%);
+    opacity: 0;
+  }
+}
+
+/* 7. HUD: bottom right (touch buttons)
+   ========================================================================== */
+
+.hud-bottom-right {
+  position: absolute;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: var(--edge-bottom);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  justify-items: center;
+  gap: 10px;
+}
+
+.round-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 30, 30, 0.55), rgba(0, 0, 0, 0.7));
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.round-button svg {
+  width: 70%;
+  height: 70%;
+}
+
+.round-button:active,
+.round-button.is-pressed {
+  background: radial-gradient(circle, rgba(90, 90, 90, 0.6), rgba(0, 0, 0, 0.7));
+}
+
+#fire-button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  width: var(--fire-button-size);
+  height: var(--fire-button-size);
+}
+
+#reload-button,
+#swap-button {
+  width: var(--small-button-size);
+  height: var(--small-button-size);
+}
+
+#reload-button {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+#swap-button {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+/* Ring around the reload button that fills while reloading */
+#reload-progress-ring {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  transform: rotate(-90deg);
+}
+
+/* Fire and swap buttons are only for touch screens */
+body:not(.is-touch) #fire-button,
+body:not(.is-touch) #swap-button {
+  display: none;
+}
+
+body:not(.is-touch) .hud-bottom-right {
+  grid-template-columns: auto;
+}
+
+#rotate-hint {
+  display: none;
+}
+
+/* 8. Screens
+   ========================================================================== */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+  text-align: center;
+  cursor: default;
+}
+
+.screen.is-visible {
+  display: grid;
+}
+
+.screen-title {
+  margin: 0 0 10px;
+  font: 400 clamp(40px, 8vw, 84px) / 1 var(--font-marker);
+  text-shadow: 0 3px 0 #000;
+}
+
+.screen-text {
+  margin: 4px 0 16px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  text-shadow: var(--shadow-text);
+}
+
+.menu-button {
+  min-height: 48px;
+  margin: 6px;
+  padding: 12px 34px;
+  border: 0;
+  background: linear-gradient(#ffc23a, #d98a0b);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  color: #1b1205;
+  font: inherit;
+  font-size: clamp(18px, 2.6vw, 26px);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.menu-button--secondary {
+  background: linear-gradient(#5a5a5a, #2e2e2e);
+  color: #eeeeee;
+}
+
+.menu-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Main menu */
+#main-menu {
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.35), rgba(10, 10, 10, 0.75));
+}
+
+.title-plank {
+  display: inline-block;
+  margin-bottom: 26px;
+  padding: 14px 34px 18px;
+  background: linear-gradient(#3a3733, #22201d);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 3px #4e4943;
+  transform: rotate(-8deg);
+}
+
+.title-plank h1 {
+  margin: 0;
+  color: var(--color-title);
+  font: 400 clamp(42px, 9vw, 96px) / 1 var(--font-marker);
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.title-plank p {
+  margin: 4px 0 0;
+  color: var(--color-tagline);
+  font: 400 clamp(16px, 2.6vw, 26px) / 1 var(--font-marker);
+}
+
+.controls-help {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 26px;
+  max-width: 640px;
+  margin: 18px auto 0;
+  color: var(--color-text-soft);
+  font: 15px/1.5 var(--font-body);
+  text-align: left;
+  text-shadow: 0 1px 2px #000;
+}
+
+.controls-help b {
+  display: block;
+  color: var(--color-highlight);
+  font-family: var(--font-hud);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.fine-print {
+  margin-top: 14px;
+  color: #aaaaaa;
+  font: 13px/1.4 var(--font-body);
+}
+
+/* Death screen */
+#death-screen {
+  align-items: start;
+  padding-top: 5vh;
+  background: radial-gradient(ellipse at center, rgba(60, 0, 0, 0.15), rgba(120, 0, 0, 0.55));
+}
+
+#death-screen .screen-title {
+  margin-bottom: 6px;
+  color: var(--color-death-title);
+  font-size: clamp(48px, 10vw, 110px);
+}
+
+/* Victory screen */
+#victory-screen {
+  background: rgba(8, 8, 8, 0.72);
+}
+
+#victory-screen .screen-title {
+  color: #f4f1ea;
+}
+
+#victory-total {
+  margin-bottom: 6px;
+  color: var(--color-highlight);
+  font-size: clamp(22px, 3.4vw, 34px);
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 6px 22px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  text-align: left;
+}
+
+.results-grid .star-rating {
+  font-size: 1.1em;
+}
+
+/* Pause menu */
+#pause-menu {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+#pause-menu .screen-title {
+  margin-bottom: 16px;
+  font-size: clamp(36px, 6vw, 60px);
+}
+
+/* Loading screen */
+#loading-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: var(--color-page);
+  color: #aaaaaa;
+  font: 20px var(--font-hud);
+}
+
+/* 9. Media queries
+   ========================================================================== */
+
+/* Ask phone players to turn sideways */
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate-hint {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    display: block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #ffffff;
+    font: 14px var(--font-body);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-text {
+    animation-duration: 0.01s;
+  }
+
+  #health-label.is-low {
+    animation: none;
+  }
+}
