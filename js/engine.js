@@ -1,12 +1,17 @@
-import * as THREE from './three.js';
-import { $, isTouch } from './utils.js';
+// Three.js renderer, scene, camera and lights.
 
-const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+import * as THREE from './three.js';
+import { byId, isTouch } from './utils.js';
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: !isTouch,
+  powerPreference: 'high-performance',
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.domElement.id = 'gl';
-$('app').prepend(renderer.domElement);
+renderer.domElement.id = 'game-canvas';
+byId('game-root').prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const FOG = 0x7f8386;
 scene.background = new THREE.Color(FOG);
@@ -26,4 +31,4 @@ scene.add(sun, sun.target);
 const muzzle = new THREE.PointLight(0xffc070, 0, 10, 2);
 scene.add(muzzle);
 
-export { renderer, scene, FOG, camera, hemi, sun, muzzle };
+export { renderer, scene, camera, sun, muzzle };

@@ -23,7 +23,7 @@ const pistol = `<svg viewBox="0 0 240 132">${DEFS}
 <path d="M188 12h7v7h-7zM26 12h10v7H26z" fill="url(#bk)"/>
 </g>
 <path d="M22 21h172" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
-<g stroke="#2b2d30" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${150 + i * 5} 23v21"/>`).join('')}${[0, 1, 2, 3, 4].map(i => `<path d="M${30 + i * 5} 23v21"/>`).join('')}</g>
+<g stroke="#2b2d30" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${150 + i * 5} 23v21"/>`).join('')}${[0, 1, 2, 3, 4].map((i) => `<path d="M${30 + i * 5} 23v21"/>`).join('')}</g>
 <g fill="#9a9da2" stroke="#111"><circle cx="140" cy="54" r="3"/><circle cx="64" cy="54" r="2.5"/><circle cx="156" cy="110" r="2.5"/></g>
 <path d="M44 56h70" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="56" y="41" font-family="Arial" font-size="9" font-weight="700" fill="#2a2c2f">DD-9 · 9MM</text>
@@ -48,11 +48,11 @@ const rifle = `<svg viewBox="0 0 330 132">${DEFS}
 <path d="M276 18h6v16h-6z" fill="url(#bk)"/>
 <path d="M120 8h40l6 10h-52z" fill="url(#bk)"/>
 </g>
-<g stroke="#5c5f64" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<path d="M${95 + i * 10} 19v8"/>`).join('')}</g>
+<g stroke="#5c5f64" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<path d="M${95 + i * 10} 19v8"/>`).join('')}</g>
 <path d="M84 31h120" stroke="#9fa3a8" stroke-width="2"/>
 <path d="M146 36h40" stroke="#000" stroke-width="4"/>
 <g fill="#9a9da2" stroke="#111"><circle cx="190" cy="50" r="3"/><circle cx="92" cy="50" r="3"/><circle cx="226" cy="40" r="2"/><circle cx="246" cy="40" r="2"/></g>
-<g stroke="#0b0b0c" stroke-width="1.5" fill="none">${[0, 1, 2, 3].map(i => `<path d="M${142 + i * 3} ${66 + i * 12}h18"/>`).join('')}</g>
+<g stroke="#0b0b0c" stroke-width="1.5" fill="none">${[0, 1, 2, 3].map((i) => `<path d="M${142 + i * 3} ${66 + i * 12}h18"/>`).join('')}</g>
 <text x="100" y="47" font-family="Arial" font-size="8" font-weight="700" fill="#8c9095">AR-7 · 5.56</text>
 </svg>`;
 
@@ -69,11 +69,11 @@ const shotgun = `<svg viewBox="0 0 330 132">${DEFS}
 <path d="M100 62h18l-8 30c-1 4-4 6-8 5l-10-2c-3-1-4-3-4-6z" fill="url(#wd)"/>
 <path d="M118 62c-2 12 4 16 14 16" fill="none" stroke-width="3"/>
 </g>
-<g stroke="#3e200e" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M${196 + i * 7} 47v16"/>`).join('')}</g>
-<g fill="#111">${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${270 + i * 8}" cy="42.5" r="1.6"/>`).join('')}</g>
+<g stroke="#3e200e" stroke-width="2">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<path d="M${196 + i * 7} 47v16"/>`).join('')}</g>
+<g fill="#111">${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${270 + i * 8}" cy="42.5" r="1.6"/>`).join('')}</g>
 <path d="M168 40h150" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>
 <g ${O}><rect x="92" y="22" width="44" height="14" rx="3" fill="#2b2d30"/></g>
-<g stroke="#111" stroke-width="1">${[0, 1, 2, 3].map(i => `<rect x="${95 + i * 10}" y="24" width="8" height="10" rx="2" fill="#b3261e"/><rect x="${95 + i * 10}" y="30" width="8" height="4" fill="#c9a43a"/>`).join('')}</g>
+<g stroke="#111" stroke-width="1">${[0, 1, 2, 3].map((i) => `<rect x="${95 + i * 10}" y="24" width="8" height="10" rx="2" fill="#b3261e"/><rect x="${95 + i * 10}" y="30" width="8" height="4" fill="#c9a43a"/>`).join('')}</g>
 <g fill="#9a9da2" stroke="#111"><circle cx="96" cy="54" r="2.5"/><circle cx="154" cy="54" r="2.5"/></g>
 <text x="104" y="52" font-family="Arial" font-size="8" font-weight="700" fill="#8c9095">PUMP-12</text>
 </svg>`;
