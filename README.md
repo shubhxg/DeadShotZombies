@@ -6,7 +6,7 @@ A first-person zombie shooter game that runs right in your browser, inspired by 
 <img width="1280" height="720" alt="1-title-screen" src="https://github.com/user-attachments/assets/83f85669-840c-4d8b-8a15-c12b721f4d5c" />
 <img width="1280" height="720" alt="6-youre-dead" src="https://github.com/user-attachments/assets/a7ab345e-393e-4ec3-b760-4934b1756cef" />
 <img width="1280" height="720" alt="4-checkpoint-cleared" src="https://github.com/user-attachments/assets/c1200043-b3b5-4233-a15f-185bd965abf9" />
-<img width="1280" height="720" alt="5-new-zombies" src="https://github.com/user-attachments/assets/b8ffe201-b7cb-43a9-ad20-8b1221a4b236" />
+<img width="1280" height="720" alt="7-v2-zombie-variety" src="https://github.com/user-attachments/assets/39de05c6-8233-4695-829a-a9fe0e5330b6" />
 
 
 ## Features
