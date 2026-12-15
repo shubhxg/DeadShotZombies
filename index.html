@@ -1,91 +1,226 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dead Docks: Outbreak</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Permanent+Marker&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div id="app">
-  <div id="load">Loading the docks…</div>
-  <div class="layer" id="shade"></div>
-  <canvas class="layer" id="splat"></canvas>
-  <div class="layer" id="vig"></div>
-  <div class="layer" id="hud">
-    <div class="tl">
-      <button class="hex" id="pause" aria-label="Pause">II</button>
-      <div id="stats">
-        <div id="hp">Health: 100</div>
-        <div id="score">Score: 0</div>
-        <div id="cash">Bonus: $0</div>
-        <button id="buy">BUY AMMO<small>$10</small></button>
-        <div id="cps">Checkpoints:<ol id="cpl"></ol></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Dead Docks: Outbreak</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Permanent+Marker&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <div id="game-root">
+      <!-- The WebGL canvas is inserted here by js/engine.js -->
+      <div id="loading-screen">Loading the docks…</div>
+
+      <!-- Full-screen effect layers -->
+      <div id="edge-shade" class="overlay-layer"></div>
+      <canvas id="screen-blood" class="overlay-layer"></canvas>
+      <div id="damage-vignette" class="overlay-layer"></div>
+
+      <!-- ===================== HUD ===================== -->
+      <div id="hud" class="overlay-layer">
+        <!-- Top left: pause, health, score, cash, checkpoints -->
+        <div class="hud-top-left">
+          <button id="pause-button" class="hex-button" aria-label="Pause">II</button>
+
+          <div id="player-stats">
+            <div id="health-label">Health: 100</div>
+            <div id="score-label">Score: 0</div>
+            <div id="cash-label">Bonus: $0</div>
+            <button id="buy-ammo-button">BUY AMMO<small>$10</small></button>
+            <div id="checkpoint-panel">
+              Checkpoints:
+              <ol id="checkpoint-list"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top center: wave and zombies left -->
+        <div id="wave-status"></div>
+
+        <!-- Top right: current weapon and ammo -->
+        <div id="weapon-panel" class="hud-top-right" title="Switch weapon">
+          <div id="weapon-image"></div>
+          <div id="ammo-counter">8 / 34</div>
+          <div id="weapon-name"></div>
+        </div>
+
+        <!-- Crosshair, moved with the mouse or touch drag -->
+        <div id="crosshair">
+          <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+            <circle class="crosshair-stroke" cx="50" cy="50" r="31" stroke-width="2.6" />
+            <circle class="crosshair-stroke" cx="50" cy="50" r="12" stroke-width="2" />
+            <path
+              class="crosshair-stroke"
+              d="M50 6V40M50 60V94M6 50H40M60 50H94"
+              stroke-width="2.6"
+            />
+            <path class="crosshair-stroke" d="M46 19h8M46 81h8M19 46v8M81 46v8" stroke-width="3" />
+            <g id="hit-marker" stroke="#fff" stroke-width="4">
+              <path d="M38 38l8 8M62 38l-8 8M38 62l8-8M62 62l-8-8" />
+            </g>
+          </svg>
+        </div>
+
+        <div id="reload-label">RELOADING</div>
+        <div id="banner"></div>
+        <div id="toast-message"></div>
+        <div id="floating-texts"></div>
+
+        <!-- Bottom right: reload (all devices), fire and swap (touch only) -->
+        <div class="hud-bottom-right">
+          <button id="reload-button" class="round-button" aria-label="Reload">
+            <svg
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="#e6e6e6"
+              stroke-width="6"
+              stroke-linecap="round"
+            >
+              <path d="M50 24A20 20 0 0 0 14 26" />
+              <path d="M14 40A20 20 0 0 0 50 38" />
+              <path d="M48 10v15H33" stroke-linejoin="round" />
+              <path d="M16 54V39h15" stroke-linejoin="round" />
+            </svg>
+            <svg id="reload-progress-ring" viewBox="0 0 100 100">
+              <circle
+                id="reload-progress-arc"
+                cx="50"
+                cy="50"
+                r="46"
+                fill="none"
+                stroke="#ffcf5a"
+                stroke-width="6"
+                stroke-dasharray="289"
+                stroke-dashoffset="289"
+              />
+            </svg>
+          </button>
+
+          <button id="fire-button" class="round-button" aria-label="Fire">
+            <svg viewBox="0 0 100 100" fill="none" stroke="#eee" stroke-width="5">
+              <circle cx="50" cy="50" r="30" />
+              <circle cx="50" cy="50" r="14" />
+              <path d="M50 8v30M50 62v30M8 50h30M62 50h30" />
+            </svg>
+          </button>
+
+          <button id="swap-button" class="round-button" aria-label="Switch weapon">
+            <svg
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="#e6e6e6"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22h36l-8-8M52 42H16l8 8" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="rotate-hint">Turn your phone sideways for the best view</div>
+      </div>
+
+      <!-- ===================== Screens ===================== -->
+
+      <!-- Main menu -->
+      <div id="main-menu" class="screen is-visible">
+        <div>
+          <div class="title-plank">
+            <h1>DEAD DOCKS</h1>
+            <p>Survive this outbreak!!</p>
+          </div>
+
+          <div class="difficulty-picker">
+            <p class="difficulty-picker__label">Stage 1: Harbor yard. Choose your difficulty:</p>
+            <button id="play-medium-button" class="menu-button menu-button--secondary">
+              Medium
+            </button>
+            <button id="play-hard-button" class="menu-button">Hard</button>
+            <p class="fine-print">Medium: slower zombies. Hard: fast and relentless.</p>
+          </div>
+
+          <div class="controls-help">
+            <div>
+              <b>Desktop</b>
+              Move the mouse to aim. Click to shoot (hold for the rifle). R reloads, 1 2 3 or the
+              wheel swaps guns, B buys ammo, P pauses.
+            </div>
+            <div>
+              <b>Phone or tablet</b>
+              Drag anywhere to move the crosshair. Hold the fire button to shoot. Tap the reload
+              button, the swap button, or the gun picture.
+            </div>
+          </div>
+
+          <div id="best-score" class="fine-print"></div>
+        </div>
+      </div>
+
+      <!-- Death screen -->
+      <div id="death-screen" class="screen">
+        <div>
+          <h2 class="screen-title">You're dead!</h2>
+          <p id="death-summary" class="screen-text"></p>
+          <button id="retry-button" class="menu-button">Retry checkpoint</button>
+          <button id="death-restart-button" class="menu-button menu-button--secondary">
+            Restart stage
+          </button>
+        </div>
+      </div>
+
+      <!-- Victory screen -->
+      <div id="victory-screen" class="screen">
+        <div>
+          <h2 class="screen-title">Stage cleared!</h2>
+          <div id="victory-total"></div>
+          <div id="victory-results" class="results-grid"></div>
+          <p id="victory-summary" class="screen-text"></p>
+          <button id="play-again-button" class="menu-button">Play again</button>
+        </div>
+      </div>
+
+      <!-- Pause menu -->
+      <div id="pause-menu" class="screen">
+        <div>
+          <h2 class="screen-title">Paused</h2>
+          <div><button id="resume-button" class="menu-button">Resume</button></div>
+          <div>
+            <button id="sound-toggle" class="menu-button menu-button--secondary">Sound: on</button>
+          </div>
+          <div>
+            <button id="music-toggle" class="menu-button menu-button--secondary">Music: on</button>
+          </div>
+          <div>
+            <button id="pause-restart-button" class="menu-button menu-button--secondary">
+              Restart stage
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-    <div id="top"></div>
-    <div class="tr" id="gunbox" title="Switch weapon">
-      <div id="gunimg"></div>
-      <div id="ammo">8 / 34</div>
-      <div id="gunname"></div>
-    </div>
-    <div id="xh"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round">
-      <circle class="c" cx="50" cy="50" r="31" stroke-width="2.6"/>
-      <circle class="c" cx="50" cy="50" r="12" stroke-width="2"/>
-      <path class="c" d="M50 6V40M50 60V94M6 50H40M60 50H94" stroke-width="2.6"/>
-      <path class="c" d="M46 19h8M46 81h8M19 46v8M81 46v8" stroke-width="3"/>
-      <g id="hm" stroke="#fff" stroke-width="4"><path d="M38 38l8 8M62 38l-8 8M38 62l8-8M62 62l-8-8"/></g>
-    </svg></div>
-    <div id="rl">RELOADING</div>
-    <div id="banner"></div>
-    <div id="msg"></div>
-    <div id="fls"></div>
-    <div class="br">
-      <button class="rb" id="reload" aria-label="Reload"><svg viewBox="0 0 64 64" fill="none" stroke="#e6e6e6" stroke-width="6" stroke-linecap="round"><path d="M50 24A20 20 0 0 0 14 26"/><path d="M14 40A20 20 0 0 0 50 38"/><path d="M48 10v15H33" stroke-linejoin="round"/><path d="M16 54V39h15" stroke-linejoin="round"/></svg><svg id="rring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#ffcf5a" stroke-width="6" stroke-dasharray="289" stroke-dashoffset="289" id="rarc"/></svg></button>
-      <button class="rb" id="fire" aria-label="Fire"><svg viewBox="0 0 100 100" fill="none" stroke="#eee" stroke-width="5"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M50 8v30M50 62v30M8 50h30M62 50h30"/></svg></button>
-      <button class="rb" id="swap" aria-label="Switch weapon"><svg viewBox="0 0 64 64" fill="none" stroke="#e6e6e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22h36l-8-8M52 42H16l8 8"/></svg></button>
-    </div>
-    <div id="rot">Turn your phone sideways for the best view</div>
-  </div>
 
-  <div class="screen on" id="menu"><div>
-    <div class="plank"><h1>DEAD DOCKS</h1><p>Survive this outbreak!!</p></div>
-    <div><button class="btn" id="play">Play stage 1: Harbor yard</button></div>
-    <div class="how">
-      <div><b>Desktop</b>Move the mouse to aim. Click to shoot (hold for the rifle). R reloads, 1 2 3 or the wheel swaps guns, B buys ammo, P pauses.</div>
-      <div><b>Phone or tablet</b>Drag anywhere to move the crosshair. Hold the fire button to shoot. Tap the reload button, the swap button, or the gun picture.</div>
-    </div>
-    <div class="small" id="best"></div>
-  </div></div>
+    <script type="module" src="js/main.js"></script>
 
-  <div class="screen" id="dead"><div>
-    <h2>You're dead!</h2>
-    <p id="deadinfo"></p>
-    <button class="btn" id="retry">Retry checkpoint</button>
-    <button class="btn alt" id="restart1">Restart stage</button>
-  </div></div>
-
-  <div class="screen" id="win"><div>
-    <h2>Stage cleared!</h2>
-    <div class="tot" id="wintot"></div>
-    <div class="res" id="winres"></div>
-    <p id="wininfo"></p>
-    <button class="btn" id="again">Play again</button>
-  </div></div>
-
-  <div class="screen" id="pausem"><div>
-    <h2>Paused</h2>
-    <div><button class="btn" id="resume">Resume</button></div>
-    <div><button class="btn alt" id="snd">Sound: on</button></div>
-    <div><button class="btn alt" id="mus">Music: on</button></div>
-    <div><button class="btn alt" id="restart2">Restart stage</button></div>
-  </div></div>
-</div>
-
-<script type="module" src="js/main.js"></script>
-<script>setTimeout(function(){var l=document.getElementById("load");if(l)l.textContent="Could not load the game. Check your connection and reload.";},20000);</script>
-</body>
+    <!-- If the game has not started after 20 seconds, say so instead of spinning forever -->
+    <script>
+      setTimeout(function () {
+        var loadingScreen = document.getElementById("loading-screen");
+        if (loadingScreen) {
+          loadingScreen.textContent = "Could not load the game. Check your connection and reload.";
+        }
+      }, 20000);
+    </script>
+  </body>
 </html>
