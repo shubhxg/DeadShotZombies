@@ -603,6 +603,20 @@ body:not(.is-touch) .hud-bottom-right {
   font: 400 clamp(16px, 2.6vw, 26px) / 1 var(--font-marker);
 }
 
+.difficulty-picker {
+  margin-top: 14px;
+}
+
+.difficulty-picker__label {
+  margin: 0 0 4px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  text-shadow: var(--shadow-text);
+}
+
+.difficulty-picker .fine-print {
+  margin-top: 4px;
+}
+
 .controls-help {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -2,7 +2,15 @@
 
 import { toggleMusic } from './music.js';
 import { initAudio, setAudioPaused, toggleSound } from './audio.js';
-import { aim, enterCheckpoint, game, loadCheckpointSnapshot, startStage } from './game.js';
+import {
+  aim,
+  enterCheckpoint,
+  game,
+  loadCheckpointSnapshot,
+  startStage,
+  DIFFICULTIES,
+  bestScoreKey,
+} from './game.js';
 import { showScreens } from './hud.js';
 import { shared } from './state.js';
 import { byId, clamp } from './utils.js';
@@ -119,7 +127,8 @@ function setPause(p) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && canShoot() && !shared.paused) setPause(true);
 });
-byId('play-button').onclick = () => startStage();
+byId('play-medium-button').onclick = () => startStage('medium');
+byId('play-hard-button').onclick = () => startStage('hard');
 byId('play-again-button').onclick = () => startStage();
 byId('death-restart-button').onclick = () => startStage();
 byId('pause-restart-button').onclick = () => {
@@ -140,7 +149,11 @@ byId('music-toggle').onclick = () => {
 byId('sound-toggle').onclick = () => {
   byId('sound-toggle').textContent = 'Sound: ' + (toggleSound() ? 'on' : 'off');
 };
+// Show the best score for each difficulty on the main menu
 try {
-  const b = +localStorage.getItem('deaddocks-best');
-  if (b) byId('best-score').textContent = 'Best score: ' + b.toLocaleString();
+  const bests = Object.entries(DIFFICULTIES)
+    .map(([name, d]) => [d.label, +localStorage.getItem(bestScoreKey(name)) || 0])
+    .filter(([, score]) => score > 0)
+    .map(([label, score]) => `${label}: ${score.toLocaleString()}`);
+  if (bests.length) byId('best-score').textContent = 'Best scores · ' + bests.join(' · ');
 } catch (e) {}

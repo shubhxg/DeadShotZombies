@@ -2,7 +2,7 @@
 
 import * as THREE from './three.js';
 import { camera } from './engine.js';
-import { CHECKPOINTS, game, starRatingHtml } from './game.js';
+import { CHECKPOINTS, game, starRatingHtml, DIFFICULTIES } from './game.js';
 import { shared } from './state.js';
 import { paintSplat } from './textures.js';
 import { byId, randomBetween, isTouch, pick } from './utils.js';
@@ -137,7 +137,7 @@ function updateHud() {
   if (game.state === 'fight' || game.state === 'intro') {
     const left = shared.spawnQueue.length + zombies.filter((z) => z.alive).length;
     top =
-      `Wave ${game.wave + 1}/${CHECKPOINTS[game.checkpointIndex].waves.length}` +
+      `${DIFFICULTIES[game.difficulty].label} · Wave ${game.wave + 1}/${CHECKPOINTS[game.checkpointIndex].waves.length}` +
       (game.state === 'fight' ? ` · ${left} left` : '');
   }
   byId('wave-status').textContent = top;

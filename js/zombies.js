@@ -2,9 +2,9 @@
 
 import * as THREE from './three.js';
 import { sounds } from './audio.js';
-import { BLOOD, Z_AXIS, tmpVector, emitParticles, groundBlood, woundMat } from './effects.js';
+import { BLOOD, DUST, Z_AXIS, tmpVector, emitParticles, groundBlood, woundMat } from './effects.js';
 import { scene } from './engine.js';
-import { game, player } from './game.js';
+import { DIFFICULTIES, game, player } from './game.js';
 import { showFloatingText, updateHud } from './hud.js';
 import { shared } from './state.js';
 import { randomBetween, lerp, pick } from './utils.js';
@@ -14,22 +14,24 @@ import { buildBody, stumpMat } from './zombie-looks.js';
 // Zombie types, used by the wave strings in game.js:
 // w walker (random gait), r runner, c crawler, B brute
 const TYPES = {
-  w: { hp: 100, dmg: 7, atk: 1.25, score: 100, cash: 5 },
+  w: { hp: 100, dmg: 7, atk: 1.05, score: 100, cash: 5 },
   r: { hp: 70, dmg: 5, atk: 0.9, score: 150, cash: 8 },
   c: { hp: 60, dmg: 4, atk: 1.1, score: 120, cash: 6 },
   B: { hp: 1100, dmg: 20, atk: 1.7, score: 1000, cash: 50 },
 };
 // how each gait moves: speed range in m/s
 const GAITS = {
-  shamble: [0.75, 1.2],
-  limp: [0.5, 0.85],
-  drag: [0.4, 0.7],
-  stagger: [0.6, 1.05],
-  hunch: [0.8, 1.25],
-  run: [2.5, 3.2],
-  crawl: [0.3, 0.5],
-  brute: [0.9, 1.05],
+  shamble: [1.3, 1.9],
+  limp: [1.4, 1.8],
+  drag: [1.25, 1.6],
+  stagger: [1.1, 1.6],
+  hunch: [1.4, 2.0],
+  run: [3.8, 4.8],
+  crawl: [1.5, 1.9],
+  brute: [1.45, 1.7],
 };
+const RISE_TIME = 0.8;
+const RISE_DEPTH = 0.5;
 const WALKER_GAITS = ['shamble', 'shamble', 'limp', 'drag', 'stagger', 'hunch'];
 const woundGeo = new THREE.PlaneGeometry(0.18, 0.18);
 const tmpScale = new THREE.Vector3(),
@@ -49,7 +51,7 @@ class Zombie {
     this.hp = this.T.hp;
     this.gait =
       type === 'r' ? 'run' : type === 'c' ? 'crawl' : type === 'B' ? 'brute' : pick(WALKER_GAITS);
-    this.speed = randomBetween(...GAITS[this.gait]);
+    this.speed = randomBetween(...GAITS[this.gait]) * DIFFICULTIES[game.difficulty].speed;
     const b = (this.b = buildBody(type, this));
     this.g = b.root;
     this.meshes = b.meshes;
@@ -85,6 +87,13 @@ class Zombie {
     this.alive = true;
     this.wounds = 0;
     this.g.position.set(x, 0, z);
+    // Crawlers spawn close by, so they claw their way up out of the ground instead of popping in
+    this.rise = 0;
+    if (this.gait === 'crawl') {
+      this.rise = RISE_TIME;
+      this.g.position.y = -RISE_DEPTH;
+      emitParticles(this.g.position.clone().setY(0.05), UP, 26, 1.2, 1.6, DUST, 0.9);
+    }
     this.g.rotation.y = Math.atan2(player.x - x, player.z - z);
     scene.add(this.g);
     zombies.push(this);
@@ -179,6 +188,10 @@ class Zombie {
     const g = this.g;
     this.t += dt;
     if (this.state === 'die' || this.state === 'gone') return this.dying(dt);
+    if (this.rise > 0) {
+      this.rise = Math.max(0, this.rise - dt);
+      g.position.y = -RISE_DEPTH * (this.rise / RISE_TIME);
+    }
     const dx = player.x - g.position.x,
       dz = player.z - g.position.z,
       dist = Math.hypot(dx, dz) || 1;
@@ -200,7 +213,7 @@ class Zombie {
         this.stumble -= dt;
         k = 0.15;
       } else if (Math.random() < dt * 0.12) this.stumble = randomBetween(0.5, 0.9);
-    } else if (this.gait === 'crawl') k = 0.25 + 1.1 * Math.max(0, Math.sin(this.ph * 2));
+    } else if (this.gait === 'crawl') k = 0.55 + 0.8 * Math.max(0, Math.sin(this.ph * 2));
     if (this.hitT > 0) {
       this.hitT -= dt;
       g.position.x -= (dx / dist) * dt * 0.5;
@@ -230,10 +243,10 @@ class Zombie {
       this.gait === 'run'
         ? this.speed * 2.9
         : this.gait === 'crawl'
-          ? 2.2
+          ? this.speed * 3.6
           : this.gait === 'brute'
-            ? 3.2
-            : this.speed * 4.8;
+            ? this.speed * 2.1
+            : this.speed * 4;
     this.ph += dt * (moving ? rate : 1.4);
     // attack
     if (dist <= reach + 0.15 && this.hitT <= 0) {

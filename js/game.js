@@ -31,7 +31,7 @@ const CHECKPOINTS = [
       [3, -35],
     ],
     waves: ['wwwcw', 'wwrwcwwr', 'wcwrwwrcww'],
-    gap: 1.4,
+    gap: 1.0,
   },
   {
     name: 'Under the crane',
@@ -50,7 +50,7 @@ const CHECKPOINTS = [
       [13, -73],
     ],
     waves: ['wwcrwww', 'rwwcrwwrwc', 'wrwcwrrwwcrw'],
-    gap: 1.05,
+    gap: 0.75,
     unlock: 2,
   },
   {
@@ -68,7 +68,7 @@ const CHECKPOINTS = [
       [6, -129],
     ],
     waves: ['wwrcwwrwc', 'wrwcrwwrwwrc', 'wwBwcwrwwrcw'],
-    gap: 0.95,
+    gap: 0.65,
   },
 ];
 /** The walking routes between checkpoints, as [x, z] points. */
@@ -92,8 +92,21 @@ const RAIL_PATHS = [
 const player = new THREE.Vector3(0, 0, 0);
 const EYE_HEIGHT = 1.65;
 
+/**
+ * Difficulty levels. speed scales every zombie's walking speed and spawnGap scales the time
+ * between spawns (bigger means a calmer wave).
+ */
+const DIFFICULTIES = {
+  medium: { label: 'Medium', speed: 0.62, spawnGap: 1.35 },
+  hard: { label: 'Hard', speed: 1, spawnGap: 1 },
+};
+
+/** Where the best score for a difficulty is stored in the browser. */
+const bestScoreKey = (difficulty) => 'deaddocks-best-' + difficulty;
+
 const game = {
   state: 'menu',
+  difficulty: 'hard',
   score: 0,
   cash: 0,
   hp: 100,
@@ -162,9 +175,11 @@ function clearZombies() {
 
 /**
  * Resets everything and starts the stage from checkpoint 1.
+ * @param {'medium'|'hard'} [difficulty] defaults to the last one played
  */
 
-function startStage() {
+function startStage(difficulty = game.difficulty) {
+  game.difficulty = DIFFICULTIES[difficulty] ? difficulty : 'hard';
   initAudio();
   Object.assign(game, {
     score: 0,
@@ -241,6 +256,14 @@ function spawnNextZombie() {
       best = s;
     }
   }
+  // Crawlers come up out of the ground close in front of the player, so they are a real threat
+  // and their heads are easy enough to hit.
+  if (t === 'c') {
+    const angle = randomBetween(-0.55, 0.55);
+    const distance = randomBetween(6.5, 10.5);
+    new Zombie(t, player.x - Math.sin(angle) * distance, player.z - Math.cos(angle) * distance);
+    return;
+  }
   new Zombie(t, best[0] + randomBetween(-1, 1), best[1] + randomBetween(-1, 1));
 }
 
@@ -307,9 +330,9 @@ function finishStage() {
     .join('');
   let best = 0;
   try {
-    best = +localStorage.getItem('deaddocks-best') || 0;
+    best = +localStorage.getItem(bestScoreKey(game.difficulty)) || 0;
     if (game.score > best) {
-      localStorage.setItem('deaddocks-best', game.score);
+      localStorage.setItem(bestScoreKey(game.difficulty), game.score);
     }
   } catch (e) {}
   byId('victory-summary').textContent =
@@ -359,4 +382,6 @@ export {
   finishStage,
   killPlayer,
   starRatingHtml,
+  DIFFICULTIES,
+  bestScoreKey,
 };

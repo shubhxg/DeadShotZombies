@@ -19,6 +19,7 @@ import {
   startWave,
   view,
   finishStage,
+  DIFFICULTIES,
 } from './game.js';
 import { showBanner, updateHud, bloodContext, showScreens, bloodCanvas } from './hud.js';
 import { shared } from './state.js';
@@ -105,7 +106,10 @@ function gameLoop(now) {
     const alive = zombies.filter((z) => z.alive).length;
     if (shared.spawnQueue.length && shared.spawnTimer <= 0 && alive < 9) {
       spawnNextZombie();
-      shared.spawnTimer = CHECKPOINTS[game.checkpointIndex].gap * randomBetween(0.6, 1.3);
+      shared.spawnTimer =
+        CHECKPOINTS[game.checkpointIndex].gap *
+        DIFFICULTIES[game.difficulty].spawnGap *
+        randomBetween(0.6, 1.3);
       updateHud();
     }
     if (!shared.spawnQueue.length && alive === 0) {
